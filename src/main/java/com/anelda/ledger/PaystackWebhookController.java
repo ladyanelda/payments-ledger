@@ -19,8 +19,13 @@ public class PaystackWebhookController {
     @PostMapping
     public ResponseEntity<Void> receive(@RequestBody PaystackEvent event) {
         if ("charge.success".equals(event.event())) {
-            paymentService.handleSuccess(event.data().reference());
+            paymentService.handleSuccess(event.data().reference(), event.data().amount());
         }
         return ResponseEntity.ok().build();
+    }
+
+    @ExceptionHandler(AmountMismatchException.class)
+    public ResponseEntity<Void> amountMismatch() {
+        return ResponseEntity.unprocessableEntity().build();
     }
 }

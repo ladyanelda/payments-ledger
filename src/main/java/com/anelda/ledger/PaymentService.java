@@ -25,12 +25,18 @@ public class PaymentService {
     }
 
     @Transactional
-    public void handleSuccess(String reference) {
+    public void handleSuccess(String reference, long paidAmount) {
         Payment payment = payments.findByPaystackReference(reference)
             .orElseThrow(() -> new IllegalArgumentException("Unknown payment " + reference));
 
         if (payment.getStatus() == PaymentStatus.SUCCESSFUL) {
             return; // already handled: a repeat message does nothing
+        }
+
+        if (paidAmount != payment.getAmount()) {
+            throw new AmountMismatchException(
+                "Payment " + reference + ": expected " + payment.getAmount()
+                + " but Paystack collected " + paidAmount);
         }
 
         payment.moveTo(PaymentStatus.SUCCESSFUL);

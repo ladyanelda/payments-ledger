@@ -30,8 +30,8 @@ class PaymentServiceTest {
     void sameWebhookTwiceCreatesOnlyOneLedgerTransaction() {
         String ref = pendingPayment(2000);
 
-        service.handleSuccess(ref);
-        service.handleSuccess(ref);
+        service.handleSuccess(ref, 2000);
+        service.handleSuccess(ref, 2000);
 
         Integer count = jdbc.queryForObject(
             "select count(*) from transactions where source_reference = ?",
