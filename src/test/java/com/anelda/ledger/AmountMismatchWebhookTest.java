@@ -13,7 +13,8 @@ import java.net.http.HttpResponse;
 
 import static org.assertj.core.api.Assertions.*;
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
+                properties = "paystack.secret-key=test_secret")
 class AmountMismatchWebhookTest {
 
     @Value("${local.server.port}") int port;
@@ -32,6 +33,7 @@ class AmountMismatchWebhookTest {
             """.formatted(ref);
         HttpRequest request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/webhooks/paystack"))
             .header("Content-Type", "application/json")
+            .header("x-paystack-signature", PaystackSignatureVerifier.sign(json, "test_secret"))
             .POST(HttpRequest.BodyPublishers.ofString(json))
             .build();
         HttpResponse<String> response = HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString());
